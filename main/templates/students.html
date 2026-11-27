@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enrollment System | Student Profiles</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Online Enrollment System</h1>
+    <span>Admin · Class Records</span>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: student list -->
+    <aside class="sidebar">
+      <form method="get" class="search">
+        <input type="text" name="q" value="{{ q }}" placeholder="Search name or ID...">
+      </form>
+      <p class="count">{{ students.count }} student{{ students.count|pluralize }}</p>
+      <ul class="student-list">
+        {% for s in students %}
+        <li>
+          <a href="{% url 'student_detail' s.pk %}{% if q %}?q={{ q }}{% endif %}"
+             class="{% if selected and selected.pk == s.pk %}active{% endif %}">
+            <span class="avatar">{{ s.initials }}</span>
+            <span class="info">
+              <strong>{{ s.full_name }}</strong>
+              <small>{{ s.student_id }} · {{ s.course }}</small>
+            </span>
+          </a>
+        </li>
+        {% empty %}
+        <li class="empty">No students found.</li>
+        {% endfor %}
+      </ul>
+    </aside>
+
+    <!-- RIGHT: profile -->
+    <main class="profile">
+      {% if selected %}
+      <div class="profile-header">
+        <span class="avatar big">{{ selected.initials }}</span>
+        <div>
+          <h2>{{ selected.first_name }} {{ selected.middle_name }} {{ selected.last_name }}</h2>
+          <p>{{ selected.student_id }} · {{ selected.course }} · {{ selected.year_level }} - {{ selected.section }}</p>
+          <span class="badge {{ selected.status|lower }}">{{ selected.status }}</span>
+        </div>
+      </div>
+
+      <section class="card">
+        <h3>Personal Information</h3>
+        <dl>
+          <dt>Birthdate</dt><dd>{{ selected.birthdate|date:"F d, Y" }}</dd>
+          <dt>Sex</dt><dd>{{ selected.sex }}</dd>
+          <dt>Civil Status</dt><dd>{{ selected.civil_status }}</dd>
+          <dt>Email</dt><dd>{{ selected.email }}</dd>
+          <dt>Contact No.</dt><dd>{{ selected.contact_number }}</dd>
+          <dt>Address</dt><dd>{{ selected.address }}</dd>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h3>Background Information</h3>
+        <dl>
+          <dt>Elementary</dt><dd>{{ selected.elementary|default:"—" }}</dd>
+          <dt>High School</dt><dd>{{ selected.high_school|default:"—" }}</dd>
+          <dt>Last School Attended</dt><dd>{{ selected.last_school_attended|default:"—" }}</dd>
+          <dt>Year Graduated</dt><dd>{{ selected.year_graduated|default:"—" }}</dd>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h3>Guardian Information</h3>
+        <dl>
+          <dt>Name</dt><dd>{{ selected.guardian_name }}</dd>
+          <dt>Relationship</dt><dd>{{ selected.guardian_relationship }}</dd>
+          <dt>Contact No.</dt><dd>{{ selected.guardian_contact }}</dd>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h3>Enrollment Details</h3>
+        <dl>
+          <dt>Course</dt><dd>{{ selected.course }}</dd>
+          <dt>Year Level</dt><dd>{{ selected.year_level }}</dd>
+          <dt>Section</dt><dd>{{ selected.section }}</dd>
+          <dt>Status</dt><dd>{{ selected.status }}</dd>
+          <dt>Date Enrolled</dt><dd>{{ selected.date_enrolled|date:"F d, Y" }}</dd>
+        </dl>
+      </section>
+      {% else %}
+      <div class="placeholder">
+        <h2>Select a student</h2>
+        <p>Click a name on the left to view their full profile.</p>
+      </div>
+      {% endif %}
+    </main>
+  </div>
+</body>
+</html>
